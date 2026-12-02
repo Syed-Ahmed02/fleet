@@ -32,6 +32,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `retro` | mattpocock/skills | Retrospective on a coding session: suggests navigation pointers, automated checks, and steering-file cuts so the next run goes better. Run it yourself with `/retro`. Its first step loads `writing-for-agents`, which isn't installed; it carries on without it. |
 | `teach` | mattpocock/skills | Stateful multi-session tutor: keeps a mission, lessons, reference sheets and learning records in the current directory. Run it yourself with `/teach <topic>`; agents can't trigger it. |
 | `sentry-cli-fix-issues` | [BjornMelin/dev-skills](https://github.com/BjornMelin/dev-skills) | Investigates one Sentry issue with the `sentry` CLI: bounded evidence, a root-cause brief before edits, the smallest fix with a test, then verification. Resolves in Sentry only when asked. Needs an authenticated `sentry` CLI; its context helper needs Python 3.11+. Rank a backlog first, then run it per issue. |
+| `show-me` | [humanlayer/skills](https://github.com/humanlayer/skills) | Explains the current topic visually: pseudocode, call trees, component or file trees, Mermaid, diffs, or one focused HTML page it opens for you. Run it yourself with `/show-me`; agents can't trigger it. |
 
 ## Tools
 
@@ -86,4 +87,4 @@ To pull new versions from upstream, run `./sync.sh`, review `git diff`, and comm
 
 ## License
 
-My own files (the scripts and this README) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, Ponytail, and pstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Impeccable, with its `NOTICE.md`. The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
+My own files (the scripts and this README) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, and pstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Impeccable, with its `NOTICE.md`. The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
