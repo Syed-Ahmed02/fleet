@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Link fleet's skills and agents into the agent config dirs on this machine.
 # Global instructions live in ~/.agents/AGENTS.md (private, not in this public repo);
-# ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md link to it.
+# ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md and ~/.gemini/GEMINI.md (Antigravity CLI) link to it.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -27,6 +27,7 @@ link() {
 if [ -f "$HOME/.agents/AGENTS.md" ]; then
   link "$HOME/.agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
   link "$HOME/.agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+  link "$HOME/.agents/AGENTS.md" "$HOME/.gemini/GEMINI.md"
 else
   echo "no ~/.agents/AGENTS.md on this machine: global instructions not linked" >&2
 fi
@@ -35,6 +36,7 @@ for skill in "$REPO"/skills/*/; do
   name="$(basename "$skill")"
   link "$REPO/skills/$name" "$HOME/.claude/skills/$name"
   link "$REPO/skills/$name" "$HOME/.agents/skills/$name"
+  link "$REPO/skills/$name" "$HOME/.gemini/config/skills/$name"
 done
 
 for agent in "$REPO"/agents/*.md; do
