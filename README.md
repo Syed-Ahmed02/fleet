@@ -65,11 +65,11 @@ git clone https://github.com/Syed-Ahmed02/fleet.git ~/fleet
 
 `install.sh` symlinks everything back into the repo, so a `git pull` updates the machine:
 
-Global instructions are private and not in this repo: they live in `~/.agents/AGENTS.md`, and `install.sh` links `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` to it.
+Global instructions are private and not in this repo: they live in `~/.agents/AGENTS.md`, and `install.sh` links `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` (Antigravity CLI) to it.
 
 | Repo path | Linked to |
 | --- | --- |
-| `skills/<name>/` | `~/.claude/skills/<name>`, `~/.agents/skills/<name>` |
+| `skills/<name>/` | `~/.claude/skills/<name>`, `~/.agents/skills/<name>`, `~/.gemini/config/skills/<name>` |
 | `agents/<name>.md` | `~/.claude/agents/<name>.md` |
 
 If a target already exists and isn't a link into this repo, the script moves it to `~/.fleet-backups/<timestamp>/` first. Nothing is deleted, and you can safely run it again.
