@@ -44,16 +44,52 @@ for agent in "$REPO"/agents/*.md; do
   link "$agent" "$HOME/.claude/agents/$(basename "$agent")"
 done
 
-# CLIs that ~/.agents/AGENTS.md tells agents to use. Installed once; update them with npm.
-if ! command -v agent-desktop >/dev/null 2>&1; then
-  if command -v npm >/dev/null 2>&1; then
-    npm install -g agent-desktop
-  else
-    echo "npm not found: install agent-desktop with 'npm install -g agent-desktop' or 'brew install agent-desktop'" >&2
-  fi
-fi
-
 # Antigravity CLI (agy): Google's Gemini coding agent. Single binary in ~/.local/bin.
 if ! command -v agy >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/agy" ]; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash
+fi
+
+# Cua Driver (trycua): computer use on this machine's desktop apps, in the background.
+# It serves its own version-matched skill and MCP server; update with `cua-driver update --apply`.
+CUA="$HOME/.local/bin/cua-driver"
+if [ ! -x "$CUA" ]; then
+  # --no-connect: the steps below register it, so every harness is set up the same way.
+  /bin/bash -c "$(curl -fsSL https://cua.ai/driver/install.sh)" -- --no-connect --no-test
+fi
+if [ -x "$CUA" ]; then
+  "$CUA" skills install >/dev/null && echo "cua-driver skill linked"
+  # Global CLIs here live in nvm or Homebrew, which non-interactive shells may not have on PATH.
+  find_cli() {
+    command -v "$1" 2>/dev/null && return
+    for c in "$HOME"/.nvm/versions/node/*/bin/"$1" /opt/homebrew/bin/"$1" "$HOME/.local/bin/$1"; do
+      if [ -x "$c" ]; then echo "$c"; return; fi
+    done
+  }
+  claude_bin="$(find_cli claude)"
+  if [ -n "$claude_bin" ] && ! "$claude_bin" mcp get cua-driver >/dev/null 2>&1; then
+    "$claude_bin" mcp add-json --scope user cua-driver "{\"command\":\"$CUA\",\"args\":[\"mcp\"]}"
+  fi
+  codex_bin="$(find_cli codex)"
+  if [ -n "$codex_bin" ] && ! "$codex_bin" mcp get cua-driver >/dev/null 2>&1; then
+    "$codex_bin" mcp add cua-driver -- "$CUA" mcp
+  fi
+  agy_bin="$(find_cli agy)"
+  if [ -n "$agy_bin" ] && ! "$agy_bin" mcp list 2>/dev/null | grep -q '^cua-driver '; then
+    "$agy_bin" mcp add cua-driver "$CUA" mcp
+  fi
+  # agy -p silently denies MCP tools that aren't allow-listed, so allow Cua Driver's.
+  python3 - "$HOME/.gemini/antigravity-cli/settings.json" <<'EOF'
+import json, os, sys
+path = sys.argv[1]
+data = json.load(open(path)) if os.path.exists(path) else {}
+allow = data.setdefault("permissions", {}).setdefault("allow", [])
+if "mcp(cua-driver/*)" not in allow:
+    allow.append("mcp(cua-driver/*)")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump(data, open(path, "w"), indent=2)
+    print("allowed cua-driver tools in agy")
+EOF
+  if [ "$(uname)" = Darwin ]; then
+    echo "If cua-driver can't see the screen, run: $CUA permissions grant"
+  fi
 fi
