@@ -40,8 +40,8 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 
 | Tool | From | What it's for |
 | --- | --- | --- |
-| `agent-desktop` | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop) | Lets agents read and operate desktop apps on macOS, Windows and Linux through the OS accessibility tree, in any harness. Update with `npm install -g agent-desktop@latest`. |
 | `agy` | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Google's terminal coding agent, used for Gemini 4 Neon runs and second-opinion reviews (`agy -p "..." --model gemini-4-neon-high`). Installed with Google's install script into `~/.local/bin`; sign in once by running `agy`. |
+| `cua-driver` | [trycua/cua](https://github.com/trycua/cua) ([docs](https://cua.ai/docs/cua-driver)) | Computer use: lets agents see and operate desktop apps on macOS, Windows and Linux in the background, through accessibility trees and screenshots, without taking over the mouse. `install.sh` installs it into `~/.local/bin`, links its skill (`cua-driver skills install`), and registers its MCP server with Claude Code, Codex and Antigravity. On macOS, grant Accessibility and Screen Recording once with `cua-driver permissions grant`. Update with `cua-driver update --apply`. |
 
 The skills are copied from upstream instead of being added as submodules, so a fresh clone works offline with no extra steps. `sources.tsv` lists where each one comes from and `sources.lock` pins the commit each copy was taken from.
 
