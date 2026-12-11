@@ -17,6 +17,14 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `ponytail-audit` | DietrichGebert/ponytail | One-shot whole-repo audit, ranked. Changes nothing. |
 | `ponytail-debt` | DietrichGebert/ponytail | Lists `shortcut:` comments as a debt ledger. |
 | `maintain-verification-skill` | [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Keeps a project's verification skill accurate over time. |
+| `interrogate` | pstack | Adversarial multi-model diff review that keeps only findings proven by a run. |
+| `blast-radius` | pstack | Traces what else a small-looking change could break and proves safety by running code. |
+| `correct` | pstack | Mines history for recurring agent mistakes and encodes fixes at the highest leverage layer (architecture, types/lint/CI, tests, docs). |
+| `no-prose` | pstack | Cuts agent-facing markdown bloat by replacing enforceable claims with code/lints/tests and dropping dead prose. |
+| `create-formal-verification-skill` | pstack | Verifies tricky concurrency/state-machine properties formally and generates a project-local skill to recheck them. |
+| `statechart` | pstack | Checks a TLA+ model or Lean 4 proof, renders it as Mermaid, and shows the shortest path to any rule break. |
+| `why` | pstack | Explains why something was built a certain way from git history, commits, and PR discussions rather than guessing from code. |
+| `principle-*` (24 skills) | pstack | Standalone engineering principles (`laziness-protocol`, `foundational-thinking`, `redesign-from-first-principles`, `attack-the-premise`, `subtract-before-you-add`, `minimize-reader-load`, `outcome-oriented-execution`, `experience-first`, `exhaust-the-design-space`, `build-the-lever`, `model-the-domain`, `boundary-discipline`, `type-system-discipline`, `make-operations-idempotent`, `migrate-callers-then-delete-legacy-apis`, `separate-before-serializing-shared-state`, `prove-it-works`, `fix-root-causes`, `sequence-verifiable-units`, `test-behavior-not-implementation`, `explain-the-number`, `guard-the-context-window`, `never-block-on-the-human`, `encode-lessons-in-structure`). |
 | `grill-with-docs` | [mattpocock/skills](https://github.com/mattpocock/skills) | Interview to sharpen a plan, writing ADRs and a glossary as it goes. Uses `grilling` and `domain-modeling`. |
 | `grilling` | mattpocock/skills | Stress-tests a plan or idea with a round-based interview. |
 | `domain-modeling` | mattpocock/skills | Maintains `GLOSSARY.md` and ADRs. |
