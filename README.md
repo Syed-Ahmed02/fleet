@@ -6,6 +6,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 
 | Skill | From | What it's for |
 | --- | --- | --- |
+| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Gives new or existing interfaces a distinct visual direction through typography, color, and layout. |
 | `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Frontend design, critique, and polish. Ships with four subagents in `agents/`. |
 | `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills) | Finds UI that should animate and proposes exact motion values. Read-only. |
 | `animate` | emilkowalski/skills | Builds an animation from scratch: whether to animate, then tool, properties, curve, duration, interruption, and exit. Writes the code. |
@@ -96,4 +97,4 @@ To pull new versions from upstream, run `./sync.sh`, review `git diff`, and comm
 
 ## License
 
-My own files (the scripts, this README and `skills/open-pr`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, and pstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Impeccable, with its `NOTICE.md`. The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
+My own files (the scripts, this README and `skills/open-pr`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, and pstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
