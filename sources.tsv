@@ -1,4 +1,5 @@
 # kind	name	repo	path in repo
+skill	frontend-design	anthropics/skills	skills/frontend-design
 skill	impeccable	pbakaus/impeccable	.claude/skills/impeccable
 agent	impeccable-asset-producer	pbakaus/impeccable	.claude/agents/impeccable-asset-producer.md
 agent	impeccable-documenter	pbakaus/impeccable	.claude/agents/impeccable-documenter.md
