@@ -42,6 +42,13 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `teach` | mattpocock/skills | Stateful multi-session tutor: keeps a mission, lessons, reference sheets and learning records in the current directory. Run it yourself with `/teach <topic>`; agents can't trigger it. |
 | `sentry-cli-fix-issues` | [BjornMelin/dev-skills](https://github.com/BjornMelin/dev-skills) | Investigates one Sentry issue with the `sentry` CLI: bounded evidence, a root-cause brief before edits, the smallest fix with a test, then verification. Resolves in Sentry only when asked. Needs an authenticated `sentry` CLI; its context helper needs Python 3.11+. Rank a backlog first, then run it per issue. |
 | `show-me` | [humanlayer/skills](https://github.com/humanlayer/skills) | Explains the current topic visually: pseudocode, call trees, component or file trees, Mermaid, diffs, or one focused HTML page it opens for you. Run it yourself with `/show-me`; agents can't trigger it. |
+| `catch-up` | [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | Say "catch up" on an old thread: checks whether the work is still needed, then either closes and cleans it up or rebases it and gives a 15-second summary of where it stands. |
+| `full-send` | t3dotgg/tstack | Say "full send": takes a change all the way to a merged PR unattended (prove, open, babysit, merge). Only merges when you say those words. |
+| `full-stop` | t3dotgg/tstack | Say "full stop": same as `full-send` but stops when the PR is ready for you to merge. |
+| `babysit-pr` | t3dotgg/tstack | Watches a PR through CI and review bots and fixes the real findings. Uses T3 Code's PR watcher, or its `scripts/pr-wait` (needs `python3`) elsewhere. |
+| `takeover` | t3dotgg/tstack | Finishes someone else's PR, branch or agent thread and keeps their credit. |
+| `modernize` | t3dotgg/tstack | Rebases an old PR and says honestly whether it should still exist. |
+| `leaving-pr-comments` | t3dotgg/tstack | Formats GitHub comments an agent posts for you, with a note saying which model wrote it. Used by the other tstack skills. |
 | `open-pr` | mine | Opens a PR when coding work is done, without being asked: checks, branch, commit, push, PR (fills the repo's template), link. Never merges. `~/.agents/AGENTS.md` tells every agent to use it. |
 
 ## Tools
@@ -52,6 +59,8 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | --- | --- | --- |
 | `agy` | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Google's terminal coding agent, used for Gemini 4 Neon runs and second-opinion reviews (`agy -p "..." --model gemini-4-neon-high`). Installed with Google's install script into `~/.local/bin`; sign in once by running `agy`. |
 | `cua-driver` | [trycua/cua](https://github.com/trycua/cua) ([docs](https://cua.ai/docs/cua-driver)) | Computer use: lets agents see and operate desktop apps on macOS, Windows and Linux in the background, through accessibility trees and screenshots, without taking over the mouse. `install.sh` installs it into `~/.local/bin`, links its skill (`cua-driver skills install`), and registers its MCP server with Claude Code, Codex and Antigravity. On macOS, grant Accessibility and Screen Recording once with `cua-driver permissions grant`. Update with `cua-driver update --apply`. |
+
+From tstack I left out `file-pr` (`open-pr` does that job; where a tstack skill says `file-pr`, use `open-pr`), and `council` and `sol-loop` (`interrogate` and `ponytail-review` already cover multi-model and second-opinion review).
 
 The skills are copied from upstream instead of being added as submodules, so a fresh clone works offline with no extra steps. `sources.tsv` lists where each one comes from and `sources.lock` pins the commit each copy was taken from.
 
@@ -97,4 +106,4 @@ To pull new versions from upstream, run `./sync.sh`, review `git diff`, and comm
 
 ## License
 
-My own files (the scripts, this README and `skills/open-pr`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, and pstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
+My own files (the scripts, this README and `skills/open-pr`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, pstack, and tstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
