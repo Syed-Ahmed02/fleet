@@ -16,12 +16,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Lazy senior dev mode: the smallest change that fully solves the task. Levels `lite`, `full` (default), `ultra`; say "stop ponytail" to turn it off. |
 | `ponytail-review` | DietrichGebert/ponytail | Reviews a change for logic, safety, load, tests, speed and bloat. |
 | `ponytail-audit` | DietrichGebert/ponytail | One-shot whole-repo audit, ranked. Changes nothing. |
-| `ponytail-debt` | DietrichGebert/ponytail | Lists `shortcut:` comments as a debt ledger. |
 | `maintain-verification-skill` | [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Keeps a project's verification skill accurate over time. |
-| `interrogate` | pstack | Adversarial multi-model diff review that keeps only findings proven by a run. |
-| `blast-radius` | pstack | Traces what else a small-looking change could break and proves safety by running code. |
-| `correct` | pstack | Mines history for recurring agent mistakes and encodes fixes at the highest leverage layer (architecture, types/lint/CI, tests, docs). |
-| `no-prose` | pstack | Cuts agent-facing markdown bloat by replacing enforceable claims with code/lints/tests and dropping dead prose. |
 | `create-formal-verification-skill` | pstack | Verifies tricky concurrency/state-machine properties formally and generates a project-local skill to recheck them. |
 | `statechart` | pstack | Checks a TLA+ model or Lean 4 proof, renders it as Mermaid, and shows the shortest path to any rule break. |
 | `why` | pstack | Explains why something was built a certain way from git history, commits, and PR discussions rather than guessing from code. |
@@ -38,7 +33,6 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `tdd` | mattpocock/skills | Red-green test-driven development. |
 | `codebase-design` | mattpocock/skills | Deep-module vocabulary used by `tdd` and design work. |
 | `improve-codebase-architecture` | mattpocock/skills | Scans a codebase for deepening opportunities, writes an HTML report, then grills through the one you pick. Uses `codebase-design`, `grilling`, and `domain-modeling`. |
-| `retro` | mattpocock/skills | Retrospective on a coding session: suggests navigation pointers, automated checks, and steering-file cuts so the next run goes better. Run it yourself with `/retro`. Its first step loads `writing-for-agents`, which isn't installed; it carries on without it. |
 | `teach` | mattpocock/skills | Stateful multi-session tutor: keeps a mission, lessons, reference sheets and learning records in the current directory. Run it yourself with `/teach <topic>`; agents can't trigger it. |
 | `sentry-cli-fix-issues` | [BjornMelin/dev-skills](https://github.com/BjornMelin/dev-skills) | Investigates one Sentry issue with the `sentry` CLI: bounded evidence, a root-cause brief before edits, the smallest fix with a test, then verification. Resolves in Sentry only when asked. Needs an authenticated `sentry` CLI; its context helper needs Python 3.11+. Rank a backlog first, then run it per issue. |
 | `show-me` | [humanlayer/skills](https://github.com/humanlayer/skills) | Explains the current topic visually: pseudocode, call trees, component or file trees, Mermaid, diffs, or one focused HTML page it opens for you. Run it yourself with `/show-me`; agents can't trigger it. |
@@ -50,6 +44,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `modernize` | t3dotgg/tstack | Rebases an old PR and says honestly whether it should still exist. |
 | `leaving-pr-comments` | t3dotgg/tstack | Formats GitHub comments an agent posts for you, with a note saying which model wrote it. Used by the other tstack skills. |
 | `open-pr` | mine | Opens a PR when coding work is done, without being asked: checks, branch, commit, push, PR (fills the repo's template), link. Never merges. `~/.agents/AGENTS.md` tells every agent to use it. |
+| `antigravity-cli` | mine | How to run Google's `agy` from another agent: one-shot runs, effort, permissions, follow-ups and sign-in. |
 
 ## Tools
 
@@ -60,7 +55,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `agy` | [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) | Google's terminal coding agent, used for Gemini 4 Neon runs and second-opinion reviews (`agy -p "..." --model gemini-4-neon-high`). Installed with Google's install script into `~/.local/bin`; sign in once by running `agy`. |
 | `cua-driver` | [trycua/cua](https://github.com/trycua/cua) ([docs](https://cua.ai/docs/cua-driver)) | Computer use: lets agents see and operate desktop apps on macOS, Windows and Linux in the background, through accessibility trees and screenshots, without taking over the mouse. `install.sh` installs it into `~/.local/bin`, links its skill (`cua-driver skills install`), and registers its MCP server with Claude Code, Codex and Antigravity. On macOS, grant Accessibility and Screen Recording once with `cua-driver permissions grant`. Update with `cua-driver update --apply`. |
 
-From tstack I left out `file-pr` (`open-pr` does that job; where a tstack skill says `file-pr`, use `open-pr`), and `council` and `sol-loop` (`interrogate` and `ponytail-review` already cover multi-model and second-opinion review).
+From tstack I left out `file-pr` (`open-pr` does that job; where a tstack skill says `file-pr`, use `open-pr`), and `council` and `sol-loop` (`ponytail-review` covers review).
 
 The skills are copied from upstream instead of being added as submodules, so a fresh clone works offline with no extra steps. `sources.tsv` lists where each one comes from and `sources.lock` pins the commit each copy was taken from.
 
@@ -91,7 +86,7 @@ Global instructions are private and not in this repo: they live in `~/.agents/AG
 | `skills/<name>/` | `~/.claude/skills/<name>`, `~/.agents/skills/<name>`, `~/.gemini/config/skills/<name>` |
 | `agents/<name>.md` | `~/.claude/agents/<name>.md` |
 
-If a target already exists and isn't a link into this repo, the script moves it to `~/.fleet-backups/<timestamp>/` first. Nothing is deleted, and you can safely run it again.
+Links to skills this repo no longer has are removed. If a target already exists and isn't a link into this repo, the script moves it to `~/.fleet-backups/<timestamp>/` first. Nothing is deleted, and you can safely run it again.
 
 ## Updating
 
@@ -102,8 +97,8 @@ cd ~/fleet && git pull
 ./install.sh   # only needed when a skill or agent is added or removed
 ```
 
-To pull new versions from upstream, run `./sync.sh`, review `git diff`, and commit. To add a skill, add a line to `sources.tsv` and run `./sync.sh`. Skills not in `sources.tsv` (like `open-pr`) are my own; `sync.sh` leaves them alone.
+To pull new versions from upstream, run `./sync.sh`, review `git diff`, and commit. To add a skill, add a line to `sources.tsv` and run `./sync.sh`. Skills not in `sources.tsv` (`open-pr`, `antigravity-cli`) are my own; `sync.sh` leaves them alone. `sync.sh` also points `implement` and `tdd` at `ponytail-review`, because upstream's `code-review` isn't installed.
 
 ## License
 
-My own files (the scripts, this README and `skills/open-pr`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, pstack, and tstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
+My own files (the scripts, this README, `skills/open-pr` and `skills/antigravity-cli`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, pstack, and tstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.

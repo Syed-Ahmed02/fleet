@@ -52,3 +52,9 @@ while IFS=$'\t' read -r kind name repo path; do
 done < "$REPO/sources.tsv"
 
 sort -u "$TMP/lock" > "$REPO/sources.lock"
+
+# Upstream points these at mattpocock's code-review, which isn't installed here.
+for name in implement tdd; do
+  file="$REPO/skills/$name/SKILL.md"
+  sed 's/code-review/ponytail-review/g' "$file" > "$TMP/skill" && cat "$TMP/skill" > "$file"
+done
