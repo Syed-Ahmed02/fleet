@@ -32,6 +32,16 @@ else
   echo "no ~/.agents/AGENTS.md on this machine: global instructions not linked" >&2
 fi
 
+# Drop links to skills this repo no longer has. Only dangling links into this repo are removed.
+for dir in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/config/skills"; do
+  for dest in "$dir"/*; do
+    if [ -L "$dest" ] && [ ! -e "$dest" ] && [[ "$(readlink "$dest")" == "$REPO/skills/"* ]]; then
+      rm "$dest"
+      echo "removed old link $dest"
+    fi
+  done
+done
+
 for skill in "$REPO"/skills/*/; do
   name="$(basename "$skill")"
   link "$REPO/skills/$name" "$HOME/.claude/skills/$name"
