@@ -17,9 +17,10 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `ponytail-review` | DietrichGebert/ponytail | Reviews a change for logic, safety, load, tests, speed and bloat. |
 | `ponytail-audit` | DietrichGebert/ponytail | One-shot whole-repo audit, ranked. Changes nothing. |
 | `maintain-verification-skill` | [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Keeps a project's verification skill accurate over time. |
+| `create-formal-verification-skill` | pstack | Verifies tricky concurrency/state-machine properties formally and generates a project-local skill to recheck them. |
 | `statechart` | pstack | Checks a TLA+ model or Lean 4 proof, renders it as Mermaid, and shows the shortest path to any rule break. |
 | `why` | pstack | Explains why something was built a certain way from git history, commits, and PR discussions rather than guessing from code. |
-| `principle-*` (3 skills) | pstack | Engineering principles to add to a prompt: `principle-fix-root-causes`, `principle-subtract-before-you-add`, `principle-laziness-protocol`. |
+| `principle-*` (24 skills) | pstack | Standalone engineering principles (`laziness-protocol`, `foundational-thinking`, `redesign-from-first-principles`, `attack-the-premise`, `subtract-before-you-add`, `minimize-reader-load`, `outcome-oriented-execution`, `experience-first`, `exhaust-the-design-space`, `build-the-lever`, `model-the-domain`, `boundary-discipline`, `type-system-discipline`, `make-operations-idempotent`, `migrate-callers-then-delete-legacy-apis`, `separate-before-serializing-shared-state`, `prove-it-works`, `fix-root-causes`, `sequence-verifiable-units`, `test-behavior-not-implementation`, `explain-the-number`, `guard-the-context-window`, `never-block-on-the-human`, `encode-lessons-in-structure`). |
 | `grill-with-docs` | [mattpocock/skills](https://github.com/mattpocock/skills) | Interview to sharpen a plan, writing ADRs and a glossary as it goes. Uses `grilling` and `domain-modeling`. |
 | `grilling` | mattpocock/skills | Stress-tests a plan or idea with a round-based interview. |
 | `domain-modeling` | mattpocock/skills | Maintains `GLOSSARY.md` and ADRs. |
