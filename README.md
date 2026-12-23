@@ -11,7 +11,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills) | Finds UI that should animate and proposes exact motion values. Read-only. |
 | `animate` | emilkowalski/skills | Builds an animation from scratch: whether to animate, then tool, properties, curve, duration, interruption, and exit. Writes the code. |
 | `review-animations` | emilkowalski/skills | Reviews motion code against a strict craft bar. `animate` writes code to pass it. |
-| `pick-ui-library` | emilkowalski/skills | Recommends a library for toasts, command menus, charts, drag and drop, and similar. Run it yourself with `/pick-ui-library`; agents can't trigger it. |
+| `emil-design-eng` | emilkowalski/skills | Emil Kowalski's design-engineering guide: interaction polish, component details, and when and how to animate. |
 | `break-ui` | emilkowalski/skills | Stress-tests a component with realistic worst-case data behind a dev-only "Demo data / Worst case" toggle, then reports each break with its fix. |
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Lazy senior dev mode: the smallest change that fully solves the task. Levels `lite`, `full` (default), `ultra`; say "stop ponytail" to turn it off. |
 | `ponytail-review` | DietrichGebert/ponytail | Reviews a change for logic, safety, load, tests, speed and bloat. |

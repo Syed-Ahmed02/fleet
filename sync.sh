@@ -58,3 +58,7 @@ for name in implement tdd; do
   file="$REPO/skills/$name/SKILL.md"
   sed 's/code-review/ponytail-review/g' "$file" > "$TMP/skill" && cat "$TMP/skill" > "$file"
 done
+
+# Upstream sends agents to pick-ui-library, which isn't installed here.
+file="$REPO/skills/animate/SKILL.md"
+sed 's#stop and read `../pick-ui-library/SKILL.md` to pick one#stop and pick an established library that fits the project#' "$file" > "$TMP/skill" && cat "$TMP/skill" > "$file"
