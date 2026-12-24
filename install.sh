@@ -87,6 +87,27 @@ for path, key, value, ok, create in [
     print(f"set {key} to {value} in {full}")
 EOF
 
+# Tell an agent when the memory index it edited is too big for Claude Code to load in full.
+python3 - "$HOME" "$BACKUP" "$REPO/hooks/memory-index.py" <<'EOF'
+import json, os, shutil, sys
+home, backup, script = sys.argv[1:]
+full = os.path.join(home, ".claude/settings.json")
+exists = os.path.exists(full)
+data = json.load(open(full, encoding="utf-8")) if exists else {}
+command = f'python3 "{script}"'
+groups = data.setdefault("hooks", {}).setdefault("PostToolUse", [])
+if not any(hook.get("command") == command for group in groups for hook in group.get("hooks", [])):
+    saved = os.path.join(backup, ".claude/settings.json")
+    if exists and not os.path.exists(saved):
+        os.makedirs(os.path.dirname(saved), exist_ok=True)
+        shutil.copy2(full, saved)
+    groups.append({"matcher": "Write|Edit", "hooks": [{"type": "command", "command": command, "timeout": 10}]})
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    print(f"added the memory index check to {full}")
+EOF
+
 # Antigravity CLI (agy): Google's Gemini coding agent. Single binary in ~/.local/bin.
 if ! command -v agy >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/agy" ]; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash
