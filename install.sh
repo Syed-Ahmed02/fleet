@@ -54,6 +54,39 @@ for agent in "$REPO"/agents/*.md; do
   link "$agent" "$HOME/.claude/agents/$(basename "$agent")"
 done
 
+# Keep at least six months of agent history. Claude Code deletes transcripts after 30 days by default,
+# T3 Code drops usage history after 92, and Antigravity keeps 2,000 prompts (-1 keeps all).
+# Codex has no such setting: it keeps every session. Longer periods already set here are left alone.
+python3 - "$HOME" "$BACKUP" <<'EOF'
+import json, os, shutil, sys
+home, backup = sys.argv[1:]
+DAYS = 200
+def at_least(days):
+    return lambda v: v == "unlimited" or (isinstance(v, int) and v >= days)
+for path, key, value, ok, create in [
+    (".claude/settings.json", "cleanupPeriodDays", DAYS, at_least(DAYS), True),
+    (".gemini/antigravity-cli/settings.json", "historySize", -1, lambda v: v == -1, True),
+    (".t3/userdata/settings.json", "usageHistoryRetentionDays", DAYS, at_least(DAYS), False),
+]:
+    full = os.path.join(home, path)
+    exists = os.path.exists(full)
+    if not exists and not create:
+        continue
+    data = json.load(open(full, encoding="utf-8")) if exists else {}
+    if ok(data.get(key)):
+        continue
+    if exists:
+        saved = os.path.join(backup, path)
+        os.makedirs(os.path.dirname(saved), exist_ok=True)
+        shutil.copy2(full, saved)
+    data[key] = value
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"set {key} to {value} in {full}")
+EOF
+
 # Antigravity CLI (agy): Google's Gemini coding agent. Single binary in ~/.local/bin.
 if ! command -v agy >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/agy" ]; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash

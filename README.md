@@ -86,6 +86,8 @@ Global instructions are private and not in this repo: they live in `~/.agents/AG
 | `skills/<name>/` | `~/.claude/skills/<name>`, `~/.agents/skills/<name>`, `~/.gemini/config/skills/<name>` |
 | `agents/<name>.md` | `~/.claude/agents/<name>.md` |
 
+It also keeps at least six months of agent history: 200 days of Claude Code transcripts (`cleanupPeriodDays`, 30 by default) and T3 Code usage (`usageHistoryRetentionDays`, 92 by default), and every Antigravity prompt (`historySize`). Longer periods are left alone. Codex keeps all its sessions, so it needs no setting.
+
 Links to skills this repo no longer has are removed. If a target already exists and isn't a link into this repo, the script moves it to `~/.fleet-backups/<timestamp>/` first. Nothing is deleted, and you can safely run it again.
 
 ## Updating
