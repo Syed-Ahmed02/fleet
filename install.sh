@@ -54,6 +54,38 @@ for agent in "$REPO"/agents/*.md; do
   link "$agent" "$HOME/.claude/agents/$(basename "$agent")"
 done
 
+# Keep agents going through outages. Claude Code gives up on a request after about three minutes without a
+# connection, and the thread then waits for someone to type "continue". The retry watchdog keeps trying.
+# It hands usage limits back after ten minutes, and T3 Code resumes those threads when the limit resets.
+# A value already set here is left alone, so "0" or false switches either one off.
+python3 - "$HOME" "$BACKUP" <<'EOF'
+import json, os, shutil, sys
+home, backup = sys.argv[1:]
+for path, group, values, create in [
+    (".claude/settings.json", "env", {"CLAUDE_CODE_RETRY_WATCHDOG": "1", "CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS": "600000"}, True),
+    (".t3/userdata/settings.json", None, {"autoResumeLimitedThreads": True}, False),
+]:
+    full = os.path.join(home, path)
+    exists = os.path.exists(full)
+    if not exists and not create:
+        continue
+    data = json.load(open(full, encoding="utf-8")) if exists else {}
+    target = data.setdefault(group, {}) if group else data
+    missing = {key: value for key, value in values.items() if key not in target}
+    if not missing:
+        continue
+    saved = os.path.join(backup, path)
+    if exists and not os.path.exists(saved):
+        os.makedirs(os.path.dirname(saved), exist_ok=True)
+        shutil.copy2(full, saved)
+    target.update(missing)
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"set {', '.join(missing)} in {full}")
+EOF
+
 # Keep at least six months of agent history. Claude Code deletes transcripts after 30 days by default,
 # T3 Code drops usage history after 92, and Antigravity keeps 2,000 prompts (-1 keeps all).
 # Codex has no such setting: it keeps every session. Longer periods already set here are left alone.
