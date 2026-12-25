@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""One page for "status?" and "merge it": every T3 Code thread and open PR on this computer, read-only.
+
+  t3-board [--days 3] [--repo owner/name ...]
+
+It lists what needs a yes, what stopped, and what is still running. Without --repo it reads the repos
+of the PRs linked to recent threads. It changes nothing and never merges.
+"""
+import argparse
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+
+DB = os.path.expanduser("~/.t3/userdata/statev2.sqlite")
+LIVE = ("queued", "preparing", "starting", "running", "waiting")
+FIELDS = "number,title,url,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,body"
+BY_NAME = re.compile(r"hands off|needs? \S+(?: \S+)? (?:approval|ok|yes)\b|do not merge|don't merge", re.I)
+BAD = {"FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
+
+
+def ago(stamp):
+    minutes = int((datetime.now(timezone.utc) - datetime.fromisoformat(stamp.replace("Z", "+00:00"))).total_seconds() // 60)
+    return f"{minutes} min" if minutes < 120 else f"{minutes // 60} h" if minutes < 2880 else f"{minutes // 1440} days"
+
+
+def threads(days):
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=10)
+    asking = {row[0] for row in db.execute("select thread_id from orchestration_v2_projection_runtime_requests where status = 'pending'")}
+    for thread_id, raw in db.execute("select thread_id, payload_json from orchestration_v2_projection_threads"):
+        data = json.loads(raw)
+        lineage = data.get("lineage") or {}
+        if lineage.get("relationshipToParent") == "subagent" or data.get("archivedAt") or data.get("deletedAt") or data.get("settledAt"):
+            continue
+        run = db.execute("select status, requested_at, completed_at from orchestration_v2_projection_runs where thread_id = ? "
+                         "and status not in ('cancelled', 'rolled_back') order by ordinal desc limit 1", (thread_id,)).fetchone()
+        if not run or (run[0] not in LIVE and (run[2] or run[1]) < since):
+            continue
+        yield {"id": thread_id, "title": data.get("title") or "Untitled", "status": run[0], "at": run[2] or run[1],
+               "asking": thread_id in asking, "prs": data.get("pullRequests") or []}
+
+
+def checks(rollup):
+    """The newest result of each check: 'failed', 'running', 'green' or 'none'."""
+    newest = {}
+    for check in rollup or []:
+        name = check.get("name") or check.get("context")
+        if name not in newest or (check.get("startedAt") or "") >= (newest[name].get("startedAt") or ""):
+            newest[name] = check
+    results = [(check.get("conclusion") or check.get("state") or "").upper() for check in newest.values()]
+    if any(result in BAD for result in results):
+        return "failed"
+    if any(result in ("", "PENDING", "EXPECTED", "CANCELLED") for result in results):
+        return "running"
+    return "green" if results else "none"
+
+
+def holdup(pr):
+    """Why a PR can't be merged yet, or None when it only needs a yes."""
+    state = checks(pr.get("statusCheckRollup"))
+    if pr.get("isDraft"):
+        return "draft"
+    if pr.get("mergeable") == "CONFLICTING":
+        return "conflicts with the base branch"
+    if state in ("failed", "running"):
+        return "checks failed" if state == "failed" else "checks still running"
+    if pr.get("reviewDecision") == "CHANGES_REQUESTED":
+        return "changes requested"
+    if pr.get("reviewDecision") == "REVIEW_REQUIRED":
+        return "needs a review"
+    if pr.get("mergeStateStatus") != "CLEAN":
+        return f"GitHub says {(pr.get('mergeStateStatus') or 'unknown').lower()}"
+    return None
+
+
+def by_name(pr):
+    """True for a PR that says it wants its own answer, so "merge all" must not cover it."""
+    return bool(BY_NAME.search(f"{pr['title']}\n{(pr.get('body') or '')[:300]}"))
+
+
+def pulls(repo):
+    done = subprocess.run(["gh", "pr", "list", "--repo", repo, "--author", "@me", "--state", "open", "--limit", "100", "--json", FIELDS],
+                          capture_output=True, text=True)
+    if done.returncode:
+        print(f"Could not read {repo}: {done.stderr.strip()[:200]}", file=sys.stderr)
+        return None
+    return json.loads(done.stdout)
+
+
+def line(pr):
+    return f"- [#{pr['number']}]({pr['url']}) {pr['title']}" + ("" if checks(pr.get("statusCheckRollup")) == "green" else " (no checks ran)")
+
+
+def board(rows, repos):
+    out = []
+    ready = {repo: [pr for pr in prs if not holdup(pr)] for repo, prs in repos.items() if prs is not None}
+    for repo, prs in ready.items():
+        together, alone = [pr for pr in prs if not by_name(pr)], [pr for pr in prs if by_name(pr)]
+        if together:
+            out += [f"## Ready to merge in {repo}: {len(together)}", *map(line, together),
+                    f"\nTo approve all of them, reply: merge {', '.join(str(pr['number']) for pr in together)}\n"]
+        if alone:
+            out += [f"## Ready in {repo}, but needs its own yes: {len(alone)}", *map(line, alone), ""]
+    if not any(ready.values()):
+        out.append("Nothing is ready to merge.\n")
+    groups = [("Waiting for your answer", [r for r in rows if r["asking"]]),
+              ("Stopped by an error", [r for r in rows if r["status"] in ("failed", "interrupted") and not r["asking"]]),
+              ("Working", [r for r in rows if r["status"] in LIVE and not r["asking"]]),
+              ("Finished their last turn", [r for r in rows if r["status"] == "completed" and not r["asking"]])]
+    for name, group in groups:
+        if group:
+            out += [f"## {name}: {len(group)}", *(f"- {row['title']} ({ago(row['at'])})" for row in sorted(group, key=lambda row: row["at"], reverse=True)), ""]
+    for repo, prs in repos.items():
+        held = [(pr, holdup(pr)) for pr in prs or [] if holdup(pr)]
+        if held:
+            out += [f"## Not ready in {repo}: {len(held)}", *(f"- [#{pr['number']}]({pr['url']}) {pr['title']}: {why}" for pr, why in held), ""]
+        elif prs is None:
+            out.append(f"Pull requests in {repo} could not be read, so none are listed.\n")
+    return "\n".join(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--days", type=float, default=3, help="leave out threads idle for longer (default 3)")
+    parser.add_argument("--repo", action="append", help="owner/name; repeat for more")
+    args = parser.parse_args()
+    if not os.path.exists(DB):
+        sys.exit("No T3 Code history on this computer.")
+    rows = list(threads(args.days))
+    repos = args.repo or sorted({pr["repository"] for row in rows for pr in row["prs"] if pr.get("host") == "github.com"})
+    print(board(rows, {repo: pulls(repo) for repo in repos}))
+
+
+if __name__ == "__main__":
+    main()

@@ -44,6 +44,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 | `modernize` | t3dotgg/tstack | Rebases an old PR and says honestly whether it should still exist. |
 | `leaving-pr-comments` | t3dotgg/tstack | Formats GitHub comments an agent posts for you, with a note saying which model wrote it. Used by the other tstack skills. |
 | `open-pr` | mine | Opens a PR when coding work is done, without being asked: checks, branch, commit, push, PR (fills the repo's template), link. Never merges. `~/.agents/AGENTS.md` tells every agent to use it. |
+| `board` | mine | One page of every T3 Code thread and open PR on this computer: what waits for a yes, what stopped, what is running. Read-only. Prints one line that approves all ready PRs at once. |
 | `antigravity-cli` | mine | How to run Google's `agy` from another agent: one-shot runs, effort, permissions, follow-ups and sign-in. |
 
 ## Tools
@@ -99,8 +100,8 @@ cd ~/fleet && git pull
 ./install.sh   # only needed when a skill or agent is added or removed
 ```
 
-To pull new versions from upstream, run `./sync.sh`, review `git diff`, and commit. To add a skill, add a line to `sources.tsv` and run `./sync.sh`. Skills not in `sources.tsv` (`open-pr`, `antigravity-cli`) are my own; `sync.sh` leaves them alone. `sync.sh` also points `implement` and `tdd` at `ponytail-review`, because upstream's `code-review` isn't installed.
+To pull new versions from upstream, run `./sync.sh`, review `git diff`, and commit. To add a skill, add a line to `sources.tsv` and run `./sync.sh`. Skills not in `sources.tsv` (`open-pr`, `board`, `antigravity-cli`) are my own; `sync.sh` leaves them alone. `sync.sh` also points `implement` and `tdd` at `ponytail-review`, because upstream's `code-review` isn't installed.
 
 ## License
 
-My own files (the scripts, this README, `skills/open-pr` and `skills/antigravity-cli`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, pstack, and tstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
+My own files (the scripts, this README, `skills/open-pr`, `skills/board` and `skills/antigravity-cli`) are MIT. Each vendored skill keeps its upstream license in its own directory: MIT for Matt Pocock's, Emil Kowalski's, HumanLayer's, Ponytail, pstack, and tstack, and MIT as declared in its SKILL.md for `sentry-cli-fix-issues` (its upstream repo has no license file); Apache 2.0 for Anthropic's Frontend Design and Impeccable (which also includes a `NOTICE.md`). The Impeccable agents' license is in `agents/LICENSE.pbakaus_impeccable`.
