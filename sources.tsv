@@ -1,4 +1,4 @@
-# kind	name	repo	path in repo
+# kind	name	repo	path in repo	optional pinned commit
 skill	frontend-design	anthropics/skills	skills/frontend-design
 skill	impeccable	pbakaus/impeccable	.claude/skills/impeccable
 agent	impeccable-asset-producer	pbakaus/impeccable	.claude/agents/impeccable-asset-producer.md
@@ -46,9 +46,10 @@ skill	tdd	mattpocock/skills	skills/engineering/tdd
 skill	codebase-design	mattpocock/skills	skills/engineering/codebase-design
 skill	improve-codebase-architecture	mattpocock/skills	skills/engineering/improve-codebase-architecture
 skill	teach	mattpocock/skills	skills/productivity/teach
-skill	find-animation-opportunities	emilkowalski/skills	skills/find-animation-opportunities
-skill	animate	emilkowalski/skills	skills/animate
-skill	review-animations	emilkowalski/skills	skills/review-animations
+# Retired upstream in emilkowalski/skills#78. Keep the original commands available.
+skill	find-animation-opportunities	emilkowalski/skills	skills/find-animation-opportunities	8191efe18fc813cc77854c0b7dc10960d18130fa
+skill	animate	emilkowalski/skills	skills/animate	8191efe18fc813cc77854c0b7dc10960d18130fa
+skill	review-animations	emilkowalski/skills	skills/review-animations	8191efe18fc813cc77854c0b7dc10960d18130fa
 skill	emil-design-eng	emilkowalski/skills	skills/emil-design-eng
 skill	break-ui	emilkowalski/skills	skills/break-ui
 skill	ponytail	DietrichGebert/ponytail	skills/ponytail
