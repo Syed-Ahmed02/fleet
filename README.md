@@ -6,9 +6,6 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 
 | Skill | From | What it's for |
 | --- | --- | --- |
-| `design-principles` | Fleet | Turns recurring tradeoffs into decision rules with examples and exceptions. |
-| `project-goals` | Fleet | Defines project and subsystem measures, baselines, targets and guardrails. |
-| `empirical-research` | Fleet | Tests an idea against project goals, principles and relevant skills with a reproducible comparison. |
 | `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Gives new or existing interfaces a distinct visual direction through typography, color, and layout. |
 | `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Frontend design, critique, and polish. Ships with four subagents in `agents/`. |
 | `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills) | Finds UI that should animate and proposes exact motion values. Read-only. |
@@ -60,9 +57,7 @@ My shared agent setup: one set of skills and subagents, installed the same way o
 
 From tstack I left out `file-pr` (`open-pr` does that job; where a tstack skill says `file-pr`, use `open-pr`), and `council` and `sol-loop` (`ponytail-review` covers review).
 
-The three Fleet skills above follow Lauren Tan’s descriptions. They are independent implementations.
-
-Upstream skills are copied from upstream instead of being added as submodules, so a fresh clone works offline with no extra steps. `sources.tsv` lists where each one comes from and `sources.lock` records each repository’s default revision. An optional fifth column in `sources.tsv` overrides it for a single entry.
+The skills are copied from upstream instead of being added as submodules, so a fresh clone works offline with no extra steps. `sources.tsv` lists where each one comes from and `sources.lock` records each repository’s default revision. An optional fifth column in `sources.tsv` overrides it for a single entry.
 
 ## Layout
 
