@@ -8,11 +8,16 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 fetch() {
-  local repo="$1" dir="$TMP/${1//\//_}"
+  local repo="$1" ref="${2:-HEAD}" sha
+  local dir="$TMP/${1//\//_}-$ref"
   if [ ! -d "$dir" ]; then
     mkdir -p "$dir"
-    gh api "repos/$repo/tarball/HEAD" | tar xz -C "$dir" --strip-components=1
-    printf '%s\t%s\n' "$repo" "$(gh api "repos/$repo/commits/HEAD" -q .sha)" >> "$TMP/lock"
+    sha="$ref"
+    if [ "$ref" = HEAD ]; then
+      sha="$(gh api "repos/$repo/commits/HEAD" -q .sha)" || return 1
+      printf '%s\t%s\n' "$repo" "$sha" >> "$TMP/lock"
+    fi
+    gh api "repos/$repo/tarball/$sha" | tar xz -C "$dir" --strip-components=1 || return 1
   fi
   echo "$dir"
 }
@@ -30,9 +35,9 @@ license_for() {
   done
 }
 
-while IFS=$'\t' read -r kind name repo path; do
+while IFS=$'\t' read -r kind name repo path ref; do
   case "$kind" in ''|\#*) continue ;; esac
-  src="$(fetch "$repo")"
+  src="$(fetch "$repo" "$ref")"
   # Some skills declare their license only in SKILL.md frontmatter; keep that declaration instead of a file.
   lic="$(license_for "$src" "$path")" || grep -qm1 '^license:' "$src/$path/SKILL.md" 2>/dev/null || { echo "no license found for $repo/$path" >&2; exit 1; }
   case "$kind" in
